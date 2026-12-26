@@ -55,6 +55,7 @@ If `STATSIG_SIGNER_TOKEN` is set, send `Authorization: Bearer <token>` on
 | `POST` | `/v1/refresh` | Reload grok.com and recapture HEX |
 | `GET` | `/v1/status` | Browser / HEX / proxy health |
 | `GET` | `/healthz` | Liveness |
+| GET | `/operationalz` | Docker health. Requires HEX or a loaded Grok homepage without the verification meta tag. |
 | `GET` | `/readyz` | Ready once HEX has been captured |
 
 ## Environment

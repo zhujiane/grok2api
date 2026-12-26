@@ -62,3 +62,19 @@ test('readiness follows HEX availability while liveness stays up', async (t) => 
   hex = 'captured';
   assert.equal((await fetch(`${base}/readyz`)).status, 200);
 });
+
+test("Docker health distinguishes absent verification from failed refresh and signing readiness", async (t) => {
+  const state = { browserReady: true, hexReady: false, verificationAbsent: true, lastError: "" };
+  const server = createServer({}, {}, { status: async () => state, currentHex: () => "" });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const status = async (path) => (await fetch(`http://127.0.0.1:${server.address().port}/${path}`)).status;
+  assert.equal(await status("operationalz"), 200);
+  assert.equal(await status("readyz"), 503);
+  state.verificationAbsent = false;
+  assert.equal(await status("operationalz"), 503);
+  state.hexReady = true;
+  assert.equal(await status("operationalz"), 200);
+  state.lastError = "refresh failed";
+  assert.equal(await status("operationalz"), 503);
+});

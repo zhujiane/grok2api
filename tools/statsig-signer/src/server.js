@@ -21,6 +21,12 @@ export function createServer(config, store, session) {
       send(response, 200, { ok: true });
       return;
     }
+    if (request.method === "GET" && path === "/operationalz") {
+      const { browserReady, hexReady, verificationAbsent, lastError } = await session.status();
+      const ok = browserReady && !lastError && (hexReady || verificationAbsent);
+      send(response, ok ? 200 : 503, { ok, hexReady, verificationAbsent });
+      return;
+    }
     if (request.method === "GET" && path === "/readyz") {
       const hex = session.currentHex();
       send(response, hex ? 200 : 503, { ready: Boolean(hex) });

@@ -10,6 +10,7 @@ export function createSession(config, store) {
   let hex = "";
   let lastRefreshAt = null;
   let lastError = "";
+  let verificationAbsent = false;
   let browserReady = false;
   let refreshQueue = Promise.resolve();
   let closed = false;
@@ -24,6 +25,7 @@ export function createSession(config, store) {
   async function status() {
     const sso = await store.load();
     return {
+      verificationAbsent,
       browserReady,
       hexReady: Boolean(hex),
       hexPreview: hex ? `${hex.slice(0, 12)}…(${hex.length})` : "",
@@ -166,6 +168,8 @@ export function createSession(config, store) {
 
   function enqueueRefresh(reason) {
     refreshQueue = refreshQueue.then(() => refresh(reason)).catch((error) => {
+      verificationAbsent = false;
+      browserReady = false;
       lastError = error.message;
       log.error("statsig_refresh_failed", { reason, error: error.message });
     });
@@ -234,7 +238,21 @@ export function createSession(config, store) {
     await context.addCookies(buildCookies(config.grokBaseURL, sso, clearance.cookies));
     page = await context.newPage();
     page.setDefaultTimeout(config.navigationTimeoutMs);
-    await page.goto(`${config.grokBaseURL}/`, { waitUntil: "domcontentloaded" });
+    const response = await page.goto(`${config.grokBaseURL}/`, { waitUntil: "domcontentloaded" });
+    await page.waitForLoadState("load");
+    if (response?.status() === 200 && new URL(page.url()).origin === new URL(config.grokBaseURL).origin &&
+        await page.evaluate(() => document.title.trim() === "Grok" &&
+          location.pathname === "/" && !!document.querySelector("main, textarea, [contenteditable=true]") &&
+          !document.querySelector('meta[name="grok-site-verification"]'))) {
+      hex = "";
+      verificationAbsent = true;
+      browserReady = true;
+      lastRefreshAt = new Date().toISOString();
+      lastError = "";
+      log.info("statsig_verification_absent", { reason, attempt });
+      return;
+    }
+    verificationAbsent = false;
     let captured = await waitForHex(page, config.hexWaitMs);
     if (!captured) {
       await page.evaluate(async () => {
