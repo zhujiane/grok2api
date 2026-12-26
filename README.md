@@ -35,8 +35,8 @@
 
 <table>
 <tr>
-<td width="200" align="center" valign="middle"><a href="https://go.apimart.ai/gh-grok2api"><img src="frontend/public/sponner/api-mart.jpg" alt="APIMart" width="180"></a></td>
-<td valign="middle">Thanks to APIMart for sponsoring this project! APIMart is a low-cost API platform for AI image &amp; video generation — GPT-Image-2 from $0.006/image, 160+ images per dollar. One async API covers both image and video: submit a task, get an ID, fetch results via polling or callback. Batch tens of thousands of images without timeouts, switch models without changing code. Pay-as-you-go with no monthly fee — <a href="https://go.apimart.ai/gh-grok2api">sign up here</a> to get started.</td>
+<td width="200" align="center" valign="middle"><a href="https://nekoapi.ai/?aff=O9WMYEN7"><img src="frontend/public/sponner/nekocode.png" alt="NekoCode" width="160"></a></td>
+<td valign="middle">NekoCode provides a unified API for Claude Code, Codex, and OpenAI-compatible clients. Developers can compare model pricing, follow setup guides for their preferred tools, and review API usage in the dashboard. <a href="https://nekoapi.ai/?aff=O9WMYEN7">Sign up here</a> to connect your tools and start making API calls.</td>
 </tr>
 <tr>
 <td width="200" align="center" valign="middle"><a href="https://www.packyapi.com/register"><img src="frontend/public/sponner/packycode.png" alt="PackyCode" width="180"></a></td>
@@ -49,10 +49,6 @@
 <tr>
 <td width="200" align="center" valign="middle"><a href="https://www.right.codes/register"><img src="frontend/public/sponner/rightcode.jpg" alt="RightCode" width="160"></a></td>
 <td valign="middle">Right Code is an enterprise-grade AI Agent distribution platform that primarily provides stable access services for Claude Code, Codex, Gemini, and other models. It supports invoicing and dedicated one-to-one assistance for enterprises and teams. Thanks to Right Code for providing token support. Click <a href="https://www.right.codes/register">here</a> to register and get started.</td>
-</tr>
-<tr>
-<td width="200" align="center" valign="middle"><a href="https://www.rapidproxy.io/?ref=grok2api"><img src="frontend/public/sponner/rapid-proxy.jpg" alt="RapidProxy" width="180"></a></td>
-<td valign="middle">RapidProxy is a data collection proxy solution built for developers, providing stable and reliable residential proxy services. With 90M+ global residential IPs and 200+ country coverage, intelligent rotation, and precise geo-targeting, it helps projects such as web scraping, AI data training, SEO monitoring, and e-commerce data analysis break through access restrictions and improve data collection efficiency. It supports mainstream automation frameworks such as Playwright, Selenium, and Puppeteer, with prices as low as $0.65/GB — <a href="https://www.rapidproxy.io/?ref=grok2api">start your free test now</a>.</td>
 </tr>
 </table>
 
@@ -243,6 +239,8 @@ After first sign-in, change the administrator password and remove `bootstrapAdmi
 
 Imports accept UTF-8 BOM. Bulk quota sync, Build credential renewal, Web→Build/Console conversion, account tools, and cleanup report live progress.
 
+The account list shows the personal Dashboard plan and shared weekly quota. **Sync Dashboard quota** uses the linked Web SSO when available, or the standalone Console SSO, to populate one snapshot for a confirmed merged account and its linked providers. Rows without a current snapshot show **Not synced**. This does not clear legacy data or change routing limits.
+
 Build refresh tokens may rotate when renewed. Do not actively share one Build credential between grok2api, the official CLI, another gateway, or another independent client: one client can consume a token that another client still holds. Authorize each active client separately, or transfer the credential only after the previous client has stopped using it.
 
 Web account tools can accept the terms, set a random birthday corresponding to an age of 20–40, and enable NSFW. Completed steps are recorded and skipped on later runs.
@@ -297,6 +295,7 @@ Web Imagine generation maps `aspect_ratio` and `n` to the browser protocol. `siz
 ### Grok Console
 
 Console uses the catalog built into the current release. Conversation forwarding is stateless, while image, video, and voice use the standard xAI resource APIs.
+Console inference goes to `console.x.ai`, while identity and quota sync go to `grok.com`. Both honor the Console account's egress binding.
 
 
 | Model                                                                         | Type              | Gateway surfaces                                                                                                 |
@@ -305,6 +304,7 @@ Console uses the catalog built into the current release. Conversation forwarding
 | `grok-4.20-0309-reasoning`                                                    | Conversation      | Chat Completions, Responses, Messages; the model reasons but the upstream rejects configurable `reasoningEffort` |
 | `grok-4.20-multi-agent-0309`                                                  | Conversation      | Chat Completions, Responses, Messages                                                                            |
 | `grok-4.5`                                                                    | Conversation      | Chat Completions, Responses, Messages                                                                            |
+| `grok-4.7`                                                                    | Conversation      | Chat Completions, Responses, Messages                                                                            |
 | `grok-4.3`                                                                    | Conversation      | Chat Completions, Responses, Messages                                                                            |
 | `grok-build-0.1`                                                              | Conversation      | Chat Completions, Responses, Messages                                                                            |
 | `grok-imagine-image`                                                          | Image, Image Edit | Images Generations, Images Edits                                                                                 |
@@ -519,7 +519,7 @@ Important optional settings:
 - `routing.segmentedSelectorEnabled`: enabled by default for pools with at least 3,000 eligible accounts; bounds dynamic concurrency reads while retaining quota/tier priorities, sticky sessions, full-planner fallback, and atomic guards.
 - `routing.autoAssignMaxNodeShare` / `routing.autoAssignMaxMigrationShare`: optional large-pool guards. `0` (default) keeps the historical unbounded first-pass evacuation and the existing 200-move ceiling for capacity/rebalance repair. Set `0.05`–`1` only when a quarantined node would otherwise dump thousands of auto accounts onto the last healthy exits. `GROK2API_AUTO_ASSIGN_MAX_NODE_SHARE` and `GROK2API_AUTO_ASSIGN_MAX_MIGRATION_SHARE` override the YAML when set.
 - Build response-header timeout and exact-match 403 invalidation rules are hot-reloadable.
-- **Sync latest version** applies the validated Grok Build client version and User-Agent.
+- **Sync latest version** fills in this gateway release's verified [Unified Grok Build CLI](https://docs.grok.com/build/whats-new) version and User-Agent. Save to apply them; upgrading the gateway does not overwrite existing settings.
 
 
 
